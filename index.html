@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NUR131 Final Mastery Quiz (100 Q) — Adaptive Remediation</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; background:#0b1220; color:#e8eefc; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px; }
+    .card { background:#101a33; border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px; margin:12px 0; }
+    h1 { font-size: 18px; margin: 0 0 10px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    .muted { color: rgba(232,238,252,.75); }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .pill { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); font-size:12px; }
+    .btn { cursor:pointer; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#e8eefc; padding:10px 12px; border-radius:12px; font-weight:600; }
+    .btn:hover { background:rgba(255,255,255,.10); }
+    .btn.primary { background:#2b65ff; border-color:#2b65ff; }
+    .btn.primary:hover { filter:brightness(1.05); }
+    .btn.danger { background:#ff3b5c; border-color:#ff3b5c; }
+    .grid { display:grid; gap:10px; }
+    .qstem { font-size:15px; line-height:1.35; }
+    .opt { display:flex; gap:10px; align-items:flex-start; padding:10px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
+    .opt:hover { background:rgba(255,255,255,.06); }
+    .opt input { margin-top:3px; transform: scale(1.1); }
+    .hr { height:1px; background:rgba(255,255,255,.08); margin:12px 0; }
+    .good { color:#7CFFB2; }
+    .bad { color:#FF8AA0; }
+    .warn { color:#ffd37a; }
+    .rationale { white-space:pre-wrap; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px; }
+    .tag { font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.05); }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; padding:2px 6px; border-radius:8px; border:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.25); }
+    progress { width: 100%; height: 12px; border-radius: 999px; overflow:hidden; }
+    progress::-webkit-progress-bar { background:rgba(255,255,255,.07); }
+    progress::-webkit-progress-value { background:#2b65ff; }
+    textarea { width:100%; min-height: 72px; border-radius:12px; padding:10px; border:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.25); color:#e8eefc; }
+    select { border-radius:12px; padding:8px 10px; border:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.25); color:#e8eefc; }
+    .small { font-size: 12px; }
+    .twoCol { display:grid; gap:10px; grid-template-columns: 1fr; }
+    @media (min-width: 860px) { .twoCol { grid-template-columns: 1.1fr .9fr; } }
+    .list { margin: 8px 0 0 18px; }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>NUR131 Final Mastery Quiz (100 Questions)</h1>
+    <div class="muted small">
+      Adaptive, remediation-first: if you miss a question, it goes into a retry queue until mastered.
+      Goal: hit and hold <b>≥75%</b> with strong performance on priority/safety/SATA.
+    </div>
+    <div class="hr"></div>
+
+    <div class="row">
+      <span class="pill">Mode:
+        <select id="modeSel">
+          <option value="study">Study (must answer correctly to advance)</option>
+          <option value="exam">Exam (one-and-done; review at end)</option>
+          <option value="mixed">Mixed (study rules for weak areas)</option>
+        </select>
+      </span>
+
+      <span class="pill">Focus:
+        <select id="focusSel">
+          <option value="all">All domains (recommended)</option>
+          <option value="priority">Priority/First action</option>
+          <option value="teach">Teaching/Discharge</option>
+          <option value="sata">SATA practice</option>
+          <option value="safety">Safety/Infection control</option>
+          <option value="resp">Oxygenation/Resp</option>
+          <option value="fluids">Fluids/Electrolytes</option>
+          <option value="meds">Med admin basics</option>
+          <option value="pain">Pain/Heat/Cold</option>
+          <option value="ethics">Ethics/Legal</option>
+          <option value="delegation">Delegation/Scope</option>
+        </select>
+      </span>
+
+      <button class="btn primary" id="btnStart">Start / Resume</button>
+      <button class="btn" id="btnReset">Reset Progress</button>
+      <span class="pill">Keys: <span class="kbd">N</span> Next • <span class="kbd">S</span> Submit • <span class="kbd">R</span> Reveal (study mode only)</span>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="row">
+      <span class="pill">Progress: <span id="progText">0 / 100</span></span>
+      <span class="pill">Score: <span id="scoreText">—</span></span>
+      <span class="pill">Streak: <span id="streakText">0</span></span>
+      <span class="pill">Retry Queue: <span id="retryText">0</span></span>
+    </div>
+    <progress id="progBar" value="0" max="100"></progress>
+
+    <div class="hr"></div>
+    <div class="twoCol">
+      <div id="quizArea" class="card" style="margin:0; background:#0f1931;">
+        <h2>Question</h2>
+        <div id="qMeta" class="row" style="gap:8px;"></div>
+        <div id="qStem" class="qstem" style="margin:10px 0;"></div>
+        <div id="qOptions" class="grid"></div>
+
+        <div id="freeResp" style="display:none; margin-top:10px;">
+          <label class="small muted">Type your answer (short):</label>
+          <textarea id="freeText" placeholder="Type here..."></textarea>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="btnSubmit">Submit</button>
+          <button class="btn" id="btnNext" disabled>Next</button>
+          <button class="btn" id="btnReveal" style="display:none;">Reveal & Remediate</button>
+        </div>
+
+        <div id="feedback" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" style="margin:0; background:#0f1931;">
+        <h2>Mastery Dashboard</h2>
+        <div class="muted small">
+          This shows what you’re missing. Use it to decide what to re-read in Davis Advantage tonight.
+        </div>
+        <div class="hr"></div>
+        <div id="dash"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none;">
+    <h2>Results & Weak Point Map</h2>
+    <div id="results"></div>
+  </div>
+</div>
+
+<script>
+/** -------------------------------
+ *  QUIZ DATA (100 questions)
+ *  - types: mcq, sata, order, fill
+ *  - domains aligned with your patterns: priority, teaching, SATA discipline, safety, resp, fluids/electrolytes,
+ *    med admin, pain/heat/cold, ethics/legal, delegation
+ *  ------------------------------- */
+
+const QUESTIONS = [
+  // ---------- PRIORITY / FIRST ACTION (20) ----------
+  {id:1, domain:"priority", type:"mcq", difficulty:2,
+   stem:"A client suddenly develops shortness of breath and anxiety. SpO₂ is 86% on room air. What is the nurse’s FIRST action?",
+   options:["Call the provider","Place the client in high Fowler’s and apply oxygen per protocol","Obtain a full respiratory history","Encourage slow deep breathing"],
+   answer:[1],
+   rationale:"Priority = ABCs. Treat hypoxemia immediately: position to maximize ventilation and apply oxygen per protocol, then assess/notify as needed."},
+  {id:2, domain:"priority", type:"mcq", difficulty:2,
+   stem:"Before applying a heating pad to a client’s lower back, what assessment is MOST important?",
+   options:["Pain rating","Skin integrity and sensation at the site","Daily fluid intake","Last bowel movement"],
+   answer:[1],
+   rationale:"Heat therapy risk = burns. Assess skin integrity, circulation, and sensation before and during heat application."},
+  {id:3, domain:"priority", type:"mcq", difficulty:2,
+   stem:"A post-op client reports calf pain and unilateral swelling. What is the PRIORITY nursing action?",
+   options:["Massage the calf","Encourage ambulation","Notify provider and keep client on bed rest","Apply warm compresses"],
+   answer:[2],
+   rationale:"Possible DVT. Do NOT massage or ambulate. Bed rest and notify provider; anticipate diagnostics/anticoagulation."},
+  {id:4, domain:"priority", type:"mcq", difficulty:2,
+   stem:"Which client should the nurse assess FIRST?",
+   options:["Client with chronic back pain requesting PRN medication","Client with new onset confusion and Na⁺ 124 mEq/L","Client awaiting discharge teaching","Client requesting help to the bathroom"],
+   answer:[1],
+   rationale:"Unstable/acute neuro change with severe hyponatremia risk of seizures = priority."},
+  {id:5, domain:"priority", type:"mcq", difficulty:2,
+   stem:"The nurse notes a client’s IV site is cool, pale, and swollen. What is the FIRST action?",
+   options:["Document findings and continue to monitor","Slow the infusion rate","Stop the infusion and remove the IV catheter","Apply heat and elevate the extremity"],
+   answer:[2],
+   rationale:"Infiltration/extravasation: stop infusion first to prevent tissue injury; then remove catheter and intervene per policy."},
+  {id:6, domain:"priority", type:"mcq", difficulty:2,
+   stem:"A client with COPD is on 2 L/min nasal cannula. They become drowsy and RR drops to 8/min. What is the priority action?",
+   options:["Increase oxygen to 6 L/min","Stimulate the client and assess airway/breathing immediately","Give prescribed opioid reversal agent","Place the client supine"],
+   answer:[1],
+   rationale:"Airway/breathing assessment and immediate support are first. Avoid blindly increasing O₂ in COPD without assessing/ABGs; drowsiness + low RR suggests hypoventilation."},
+  {id:7, domain:"priority", type:"mcq", difficulty:2,
+   stem:"The nurse finds a client with diabetes diaphoretic and shaky. Glucose is 52 mg/dL. What is FIRST?",
+   options:["Administer insulin","Give 15 g fast-acting carbohydrate","Call dietary for meal tray","Encourage exercise"],
+   answer:[1],
+   rationale:"Treat hypoglycemia immediately with fast-acting carbohydrate per 15-15 rule."},
+  {id:8, domain:"priority", type:"mcq", difficulty:2,
+   stem:"Which statement best reflects the nursing process priority when a client reports new chest pain?",
+   options:["Plan interventions after the provider evaluates the client","Implement oxygen therapy after assessment","Assess immediately and obtain vital signs before calling provider","Evaluate after administering analgesics"],
+   answer:[2],
+   rationale:"Assess first. Gather key data (VS, pain, symptoms) to guide immediate action and communication."},
+  {id:9, domain:"priority", type:"mcq", difficulty:2,
+   stem:"A client becomes suddenly restless with inspiratory stridor. What is the nurse’s priority action?",
+   options:["Offer oral fluids","Prepare for possible airway obstruction and call rapid response","Document and reassess in 30 minutes","Encourage use of incentive spirometer"],
+   answer:[1],
+   rationale:"Stridor = upper airway obstruction emergency. Call rapid response and prepare for airway management."},
+  {id:10, domain:"priority", type:"mcq", difficulty:2,
+   stem:"A client reports severe pain at an incision site and has a sudden increase in drainage. What should the nurse do first?",
+   options:["Reassure the client this is expected","Assess the incision and obtain vital signs","Administer PRN opioid and reassess later","Change the dressing immediately"],
+   answer:[1],
+   rationale:"Potential hemorrhage/dehiscence. Assess site + VS first; then intervene/notify."},
+
+  // ---------- TEACHING / DISCHARGE (12) ----------
+  {id:11, domain:"teach", type:"mcq", difficulty:2,
+   stem:"A client says they are a visual learner and want to learn heart-healthy nutrition. Best teaching method?",
+   options:["Provide a written handout/reading with diagrams and meal examples","Play an audio recording about nutrition","Demonstrate chopping vegetables as the main method","Have the client repeat information verbally"],
+   answer:[0],
+   rationale:"Visual learners benefit from written materials, diagrams, charts, and images. Hands-on is kinesthetic; audio is auditory."},
+  {id:12, domain:"teach", type:"sata", difficulty:3,
+   stem:"A client with diabetes is being discharged and wants to learn self-insulin injections. Select all that apply.",
+   options:[
+     "Schedule teaching sessions early and reinforce over multiple sessions",
+     "Provide syringes/needles for practice with supervision (per policy)",
+     "Plan the last and only teaching session immediately before discharge",
+     "Use return demonstration to evaluate skill performance",
+     "Give written step-by-step instructions and signs of hypoglycemia to report"
+   ],
+   answer:[0,1,3,4],
+   rationale:"Best practice: teach early, use return demo, provide written instructions, and supervised practice. Avoid ‘last-minute only’ teaching—overwhelming and unsafe."},
+  {id:13, domain:"teach", type:"mcq", difficulty:2,
+   stem:"Which statement indicates the client understands use of an incentive spirometer?",
+   options:["I will use it only when I feel short of breath","I will use it about 10 times every hour while awake","I will stop using it if it makes me cough","I will use it after meals only"],
+   answer:[1],
+   rationale:"Typical teaching: 10 breaths hourly while awake (or per facility). Coughing can be expected and helps clear secretions."},
+  {id:14, domain:"teach", type:"mcq", difficulty:2,
+   stem:"Best time to teach a new complex skill (e.g., wound care) to a client being discharged tomorrow?",
+   options:["Right before discharge paperwork is signed","As early as possible with reinforcement and evaluation","Only after family arrives","After giving sedating pain medication"],
+   answer:[1],
+   rationale:"Teach early, repeat, and evaluate understanding; avoid teaching when rushed or sedated."},
+  {id:15, domain:"teach", type:"mcq", difficulty:2,
+   stem:"A client is anxious and asks repeated questions during discharge teaching. Best nursing response?",
+   options:["Tell them to relax; you already explained it","Break teaching into short segments, ask for teach-back, and address concerns","Skip details to finish faster","Ask the provider to do all teaching"],
+   answer:[1],
+   rationale:"Chunk + check: teach-back and addressing anxiety improves retention and safety."},
+  {id:16, domain:"teach", type:"mcq", difficulty:2,
+   stem:"Which method best evaluates whether a client learned to use a metered-dose inhaler correctly?",
+   options:["Provide a brochure","Ask the client to explain steps","Have the client demonstrate inhaler use","Tell the client to watch a video later"],
+   answer:[2],
+   rationale:"Psychomotor skill evaluation = return demonstration."},
+  {id:17, domain:"teach", type:"mcq", difficulty:2,
+   stem:"A client with low literacy needs diet teaching. Best strategy?",
+   options:["Use medical terminology for precision","Provide long written materials","Use simple language, pictures, and teach-back","Avoid teaching to prevent embarrassment"],
+   answer:[2],
+   rationale:"Plain language, visuals, and teach-back support comprehension."},
+  {id:18, domain:"teach", type:"mcq", difficulty:2,
+   stem:"A client asks, “Why do I need to finish all my antibiotics?” Best response?",
+   options:["So your provider won’t be upset","To prevent infection recurrence and reduce antibiotic resistance","Because the pharmacy requires it","It’s optional if you feel better"],
+   answer:[1],
+   rationale:"Finish antibiotics to fully treat infection and reduce resistance."},
+  {id:19, domain:"teach", type:"mcq", difficulty:2,
+   stem:"Which discharge instruction is highest priority for a client starting warfarin?",
+   options:["Eat more leafy greens daily","Report signs of bleeding and keep follow-up INR checks","Stop medication if bruising occurs","Take double dose if you miss one"],
+   answer:[1],
+   rationale:"Bleeding risk and monitoring are critical. Leafy greens should be consistent, not increased; never double dose."},
+  {id:20, domain:"teach", type:"mcq", difficulty:2,
+   stem:"A client prefers hands-on learning for glucometer use. Best teaching method?",
+   options:["Reading assignment only","Audio lecture","Demonstration then supervised return demonstration","Provide pamphlet and end session"],
+   answer:[2],
+   rationale:"Kinesthetic/psychomotor = demonstration + practice + return demo."},
+  {id:21, domain:"teach", type:"mcq", difficulty:2,
+   stem:"A client says they learn best by listening. Best teaching approach?",
+   options:["Provide an illustrated chart only","Use discussion/lecture and have them repeat key points","Have them practice skills without explanation","Assign a textbook chapter only"],
+   answer:[1],
+   rationale:"Auditory learners benefit from discussion/lecture + verbal repetition."},
+  {id:22, domain:"teach", type:"fill", difficulty:2,
+   stem:"Fill in the blank: The method of having the client repeat instructions in their own words is called ________.",
+   answerText:"teach-back",
+   rationale:"Teach-back verifies understanding and reveals gaps so you can re-teach."},
+
+  // ---------- SATA DISCIPLINE (10) ----------
+  {id:23, domain:"sata", type:"sata", difficulty:3,
+   stem:"Select all findings that require immediate follow-up.",
+   options:["RR 10/min and difficult to arouse","Potassium 5.9 mEq/L","Pain 3/10 after medication","New onset unilateral weakness","SpO₂ 92% on room air in a stable client"],
+   answer:[0,1,3],
+   rationale:"Immediate risks: hypoventilation, severe hyperkalemia (arrhythmia), new neuro deficit (stroke). Pain 3/10 is controlled; SpO₂ 92% may be acceptable depending on baseline."},
+  {id:24, domain:"sata", type:"sata", difficulty:3,
+   stem:"A nurse is preparing to administer medications. Select all actions that support medication safety.",
+   options:["Compare medication label to MAR three times","Use two patient identifiers","Document before administration to save time","Ask about allergies","Leave medications at bedside unattended"],
+   answer:[0,1,3],
+   rationale:"Three checks, two identifiers, allergy verification. Document after giving. Never leave meds unattended."},
+  {id:25, domain:"sata", type:"sata", difficulty:3,
+   stem:"Select all examples of subjective data.",
+   options:["Client reports nausea","BP 148/92","Client states pain is 7/10","O₂ sat 88%","Client reports dizziness"],
+   answer:[0,2,4],
+   rationale:"Subjective = what patient says/feels. Objective = measurable findings."},
+  {id:26, domain:"sata", type:"sata", difficulty:3,
+   stem:"Select all interventions appropriate for a client with fever (non-pharm + comfort).",
+   options:["Increase oral fluids if not contraindicated","Apply extra blankets","Light clothing and cool room","Offer antipyretics as ordered","Ice bath routinely for all fevers"],
+   answer:[0,2,3],
+   rationale:"Hydration, cooling measures, antipyretics. Avoid over-bundling; ice baths are not routine and can cause shivering."},
+  {id:27, domain:"sata", type:"sata", difficulty:3,
+   stem:"For a client on contact precautions, select all correct actions.",
+   options:["Wear gown and gloves upon room entry","Use N95 respirator for all contact patients","Perform hand hygiene before and after patient contact","Dedicate equipment when possible","Remove PPE in hallway after leaving room"],
+   answer:[0,2,3],
+   rationale:"Contact: gown+gloves, hand hygiene, dedicated equipment. N95 is airborne. Doff PPE per policy (typically inside room before exit or at doorway as instructed), not casually in hallway."},
+  {id:28, domain:"sata", type:"sata", difficulty:3,
+   stem:"A client with hypokalemia is at risk for which findings? Select all that apply.",
+   options:["Muscle weakness","Peaked T waves","Ileus/constipation","Dysrhythmias","Tetany"],
+   answer:[0,2,3],
+   rationale:"Hypokalemia: weakness, ileus, dysrhythmias; peaked T is hyperkalemia; tetany is hypocalcemia."},
+  {id:29, domain:"sata", type:"sata", difficulty:3,
+   stem:"Select all tasks appropriate to delegate to UAP for a stable client.",
+   options:["Obtain routine vital signs","Teach incentive spirometer use","Assist with bathing","Assess lung sounds","Measure I&O"],
+   answer:[0,2,4],
+   rationale:"UAP can do routine VS, ADLs, I&O. RN must assess and teach."},
+  {id:30, domain:"sata", type:"sata", difficulty:3,
+   stem:"Select all interventions that help prevent pressure injuries.",
+   options:["Reposition at least every 2 hours","Keep skin clean and dry","Massage reddened bony prominences","Use pressure-relieving surfaces as indicated","Encourage adequate protein intake"],
+   answer:[0,1,3,4],
+   rationale:"Reposition, hygiene, support surfaces, nutrition. Do not massage reddened areas—can damage tissue."},
+  {id:31, domain:"sata", type:"sata", difficulty:3,
+   stem:"Select all signs of fluid volume excess (FVE).",
+   options:["Crackles in lungs","Orthostatic hypotension","Peripheral edema","Bounding pulses","Dry mucous membranes"],
+   answer:[0,2,3],
+   rationale:"FVE: crackles, edema, bounding pulses, weight gain. Orthostatic hypotension and dry mucous membranes are FVD."},
+  {id:32, domain:"sata", type:"sata", difficulty:3,
+   stem:"Client is receiving cold therapy. Select all appropriate assessments during therapy.",
+   options:["Skin color and integrity","Sensation/numbness","Capillary refill distal to site","Client’s favorite foods","Pain relief response"],
+   answer:[0,1,2,4],
+   rationale:"Monitor skin, sensation, circulation, and effectiveness."},
+
+  // ---------- SAFETY / INFECTION CONTROL (12) ----------
+  {id:33, domain:"safety", type:"mcq", difficulty:2,
+   stem:"Which precaution requires an N95 respirator?",
+   options:["Contact","Droplet","Airborne","Standard"],
+   answer:[2],
+   rationale:"Airborne precautions require N95 (or PAPR) and negative pressure room when available."},
+  {id:34, domain:"safety", type:"order", difficulty:3,
+   stem:"Order the steps for donning PPE when contact precautions are required (no mask needed).",
+   options:["Perform hand hygiene","Put on gloves","Put on gown"],
+   answerOrder:[0,2,1],
+   rationale:"Don: hand hygiene → gown → gloves (gloves over gown cuffs)."},
+  {id:35, domain:"safety", type:"order", difficulty:3,
+   stem:"Order the steps for removing PPE for contact precautions.",
+   options:["Remove gown","Remove gloves","Perform hand hygiene"],
+   answerOrder:[1,0,2],
+   rationale:"Doff: gloves (most contaminated) → gown → hand hygiene. Follow facility policy for location."},
+  {id:36, domain:"safety", type:"mcq", difficulty:2,
+   stem:"A confused older adult is at high fall risk. Best intervention?",
+   options:["Keep all side rails up at all times","Place call light out of reach to prevent misuse","Use bed alarm and keep items within reach","Encourage ambulation without assistance"],
+   answer:[2],
+   rationale:"Bed alarm + environment safety and access reduce fall risk. All rails up can be restraint and increase injury."},
+  {id:37, domain:"safety", type:"mcq", difficulty:2,
+   stem:"When is hand hygiene required?",
+   options:["Before and after patient contact","Only after patient contact","Only when gloves are not worn","Only after touching bodily fluids"],
+   answer:[0],
+   rationale:"Hand hygiene before and after contact; gloves do not replace hand hygiene."},
+  {id:38, domain:"safety", type:"mcq", difficulty:2,
+   stem:"A client is found smoking in bed with oxygen in use. Priority action?",
+   options:["Explain risks and document","Remove oxygen and extinguish smoking materials immediately","Call security first","Ask family to handle it"],
+   answer:[1],
+   rationale:"Immediate fire risk with oxygen. Remove oxygen source safely and stop ignition."},
+  {id:39, domain:"safety", type:"mcq", difficulty:2,
+   stem:"Which statement about restraints is correct?",
+   options:["Restraints are applied for staff convenience","A provider order is typically required and least restrictive measures are tried first","Restraints eliminate fall risk completely","Restraints require no monitoring once applied"],
+   answer:[1],
+   rationale:"Use least restrictive, require order per policy, and frequent monitoring/reassessment."},
+  {id:40, domain:"safety", type:"mcq", difficulty:2,
+   stem:"A client has C. difficile. Which precaution is most appropriate?",
+   options:["Droplet precautions only","Contact precautions with gown/gloves and soap-and-water hand hygiene","Airborne precautions","Standard precautions only"],
+   answer:[1],
+   rationale:"C. diff spores: contact precautions; soap and water preferred because alcohol rubs are less effective against spores."},
+  {id:41, domain:"safety", type:"mcq", difficulty:2,
+   stem:"Which action is best to prevent needlestick injury?",
+   options:["Recap needles carefully","Carry uncapped needles to the sharps container","Activate safety device immediately after use","Dispose needles in regular trash if capped"],
+   answer:[2],
+   rationale:"Do not recap. Activate safety device and dispose promptly in sharps."},
+  {id:42, domain:"safety", type:"mcq", difficulty:2,
+   stem:"A fire occurs in a client room. What does RACE stand for?",
+   options:["Rescue, Alarm, Confine, Extinguish","Run, Alert, Clear, Exit","Remove, Activate, Call, Evacuate","Rescue, Assist, Close, Escape"],
+   answer:[0],
+   rationale:"RACE: Rescue, Alarm, Confine/Contain, Extinguish/Evacuate."},
+  {id:43, domain:"safety", type:"mcq", difficulty:2,
+   stem:"PASS for fire extinguisher means:",
+   options:["Pull, Aim, Squeeze, Sweep","Protect, Alert, Save, Stop","Pull, Alert, Stop, Sweep","Point, Aim, Spray, Sweep"],
+   answer:[0],
+   rationale:"PASS: Pull pin, Aim at base, Squeeze, Sweep."},
+  {id:44, domain:"safety", type:"mcq", difficulty:2,
+   stem:"A client is on droplet precautions. Which PPE is required upon entry?",
+   options:["N95 only","Surgical mask (and eye protection per policy if splash risk)","Gown only","Gloves only"],
+   answer:[1],
+   rationale:"Droplet: surgical mask is standard; add eye protection if splash risk."},
+
+  // ---------- RESPIRATORY / OXYGENATION (10) ----------
+  {id:45, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Crackles on lung auscultation most commonly indicate:",
+   options:["Airway obstruction","Fluid in alveoli","Bronchospasm","Upper airway narrowing"],
+   answer:[1],
+   rationale:"Crackles (rales) often indicate fluid in alveoli (e.g., pulmonary edema)." },
+  {id:46, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Wheezes are most consistent with:",
+   options:["Bronchospasm/narrowed airways","Pleural effusion","Fluid overload only","Upper airway obstruction"],
+   answer:[0],
+   rationale:"Wheezes = narrowed airways, often asthma/COPD."},
+  {id:47, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Stridor is best described as:",
+   options:["Fine crackling in bases","High-pitched inspiratory sound from upper airway","Low-pitched snoring from secretions","Absent breath sounds in one lung"],
+   answer:[1],
+   rationale:"Stridor = upper airway obstruction warning sign."},
+  {id:48, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Best position to promote lung expansion in dyspnea?",
+   options:["Supine","High Fowler’s","Trendelenburg","Prone"],
+   answer:[1],
+   rationale:"High Fowler’s maximizes chest expansion and reduces work of breathing."},
+  {id:49, domain:"resp", type:"mcq", difficulty:2,
+   stem:"A pulse oximetry reading may be falsely low due to:",
+   options:["Warm hands","Nail polish/artificial nails","Quiet environment","Normal hemoglobin"],
+   answer:[1],
+   rationale:"Nail polish, poor perfusion, motion, cold extremities can affect readings."},
+  {id:50, domain:"resp", type:"mcq", difficulty:2,
+   stem:"A client with COPD is prescribed oxygen. The nurse should:",
+   options:["Give high-flow oxygen to all clients with dyspnea","Use the lowest oxygen flow to maintain target saturation per provider/policy","Avoid oxygen completely","Keep client supine to rest"],
+   answer:[1],
+   rationale:"COPD may have different target saturations; titrate to goal and monitor."},
+  {id:51, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Which finding indicates respiratory distress?",
+   options:["RR 14, relaxed","Use of accessory muscles","SpO₂ 99% on room air","Regular, unlabored breathing"],
+   answer:[1],
+   rationale:"Accessory muscle use suggests increased work of breathing."},
+  {id:52, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Best nursing action for thick respiratory secretions?",
+   options:["Restrict fluids","Encourage fluids if not contraindicated and promote coughing/deep breathing","Avoid ambulation","Give sedatives"],
+   answer:[1],
+   rationale:"Hydration + cough/deep breathing mobilize secretions."},
+  {id:53, domain:"resp", type:"mcq", difficulty:2,
+   stem:"Which statement about incentive spirometry is correct?",
+   options:["Use 1–2 times/day","Use every hour while awake as instructed","Stop if coughing occurs","Use only after meals"],
+   answer:[1],
+   rationale:"Frequent use while awake supports alveolar expansion."},
+  {id:54, domain:"resp", type:"fill", difficulty:2,
+   stem:"Fill in the blank: The normal adult oxygen saturation target in many settings is generally ________% or higher (unless otherwise ordered).",
+   answerText:"95",
+   rationale:"Often ≥95% is typical for healthy adults; targets vary by condition (e.g., COPD) and provider orders."},
+
+  // ---------- FLUIDS / ELECTROLYTES (12) ----------
+  {id:55, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Which finding is most concerning for hyperkalemia?",
+   options:["Muscle cramps","Peaked T waves on ECG","Dry mucous membranes","Positive Chvostek sign"],
+   answer:[1],
+   rationale:"Hyperkalemia affects cardiac conduction → peaked T waves, dysrhythmias."},
+  {id:56, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Hyponatremia places the client at greatest risk for:",
+   options:["Constipation","Seizures","Kidney stones","Hypertension"],
+   answer:[1],
+   rationale:"Low sodium can cause cerebral edema → confusion, seizures."},
+  {id:57, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Which is an expected sign of fluid volume deficit?",
+   options:["Crackles","Bounding pulse","Orthostatic hypotension","Peripheral edema"],
+   answer:[2],
+   rationale:"FVD: orthostatic hypotension, tachycardia, dry mucosa, poor turgor."},
+  {id:58, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Best indicator of fluid balance changes in hospitalized clients?",
+   options:["Daily weight","Skin turgor only","Blood pressure only","Urine color only"],
+   answer:[0],
+   rationale:"Daily weight is the most reliable indicator of fluid status trend."},
+  {id:59, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Hypocalcemia is commonly associated with:",
+   options:["Peaked T waves","Tetany and muscle spasms","Polyuria and thirst","Bradycardia only"],
+   answer:[1],
+   rationale:"Hypocalcemia: neuromuscular irritability → tetany; Chvostek/Trousseau."},
+  {id:60, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Which lab pattern is most consistent with dehydration?",
+   options:["Low hematocrit, low BUN","High BUN, increased hematocrit (hemoconcentration)","Low sodium","Low urine specific gravity"],
+   answer:[1],
+   rationale:"Dehydration commonly increases BUN and can increase hematocrit due to hemoconcentration."},
+  {id:61, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"A client with fluid volume excess would most likely have:",
+   options:["Dry mucous membranes","Weight gain and edema","Orthostatic hypotension","Decreased jugular venous pressure"],
+   answer:[1],
+   rationale:"FVE: edema, weight gain, possible JVD, crackles."},
+  {id:62, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Priority assessment for a client receiving IV fluids rapidly?",
+   options:["Lung sounds","Skin color","Bowel sounds","Pupil size"],
+   answer:[0],
+   rationale:"Rapid fluids can cause overload; assess lungs for crackles."},
+  {id:63, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Which electrolyte imbalance is most associated with constipation and ileus?",
+   options:["Hypokalemia","Hypernatremia","Hypercalcemia only","Hyponatremia"],
+   answer:[0],
+   rationale:"Low potassium reduces smooth muscle activity → ileus/constipation."},
+  {id:64, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"A client has vomiting and diarrhea. Priority teaching?",
+   options:["Restrict fluids","Replace fluids and electrolytes, monitor signs of dehydration","Increase caffeine","Avoid oral intake entirely"],
+   answer:[1],
+   rationale:"GI losses cause fluid/electrolyte deficits; replace and monitor."},
+  {id:65, domain:"fluids", type:"fill", difficulty:2,
+   stem:"Fill in the blank: A sodium level of 124 mEq/L is considered ________ (low/high).",
+   answerText:"low",
+   rationale:"124 mEq/L indicates hyponatremia (low sodium)."},
+  {id:66, domain:"fluids", type:"mcq", difficulty:2,
+   stem:"Which finding suggests fluid volume excess rather than deficit?",
+   options:["Poor skin turgor","Thirst","Crackles","Tachycardia"],
+   answer:[2],
+   rationale:"Crackles suggest pulmonary fluid overload."},
+
+  // ---------- MED ADMIN BASICS (10) ----------
+  {id:67, domain:"meds", type:"mcq", difficulty:2,
+   stem:"Which is the correct sequence for medication administration safety?",
+   options:["Prepare, document, identify, administer","Identify client, check allergies, 3 checks, administer, document","Administer, then check MAR","Ask name only then administer"],
+   answer:[1],
+   rationale:"Use two identifiers, allergy check, three label checks, administer, document after."},
+  {id:68, domain:"meds", type:"mcq", difficulty:2,
+   stem:"A client refuses a medication. Best nursing action?",
+   options:["Force the medication because it is ordered","Document refusal, assess reason, educate, and notify provider if needed","Hide medication in food","Chart as given to avoid conflict"],
+   answer:[1],
+   rationale:"Respect autonomy; document, assess, educate, notify as appropriate."},
+  {id:69, domain:"meds", type:"mcq", difficulty:2,
+   stem:"Which route has the fastest onset (typical)?",
+   options:["Oral","Subcutaneous","Intravenous","Topical"],
+   answer:[2],
+   rationale:"IV delivers directly into bloodstream = fastest onset."},
+  {id:70, domain:"meds", type:"mcq", difficulty:2,
+   stem:"Before administering digoxin, which assessment is most important?",
+   options:["Apical pulse","Respiratory rate","Capillary refill","Temperature"],
+   answer:[0],
+   rationale:"Check apical pulse; hold per parameters and notify provider if low."},
+  {id:71, domain:"meds", type:"mcq", difficulty:2,
+   stem:"A nurse should hold a blood pressure medication when:",
+   options:["BP is above normal","BP is below ordered parameters","Client requests it","It is bedtime"],
+   answer:[1],
+   rationale:"Hold meds when vitals are outside safe parameters per order/policy."},
+  {id:72, domain:"meds", type:"mcq", difficulty:2,
+   stem:"Best action when a medication error occurs?",
+   options:["Document in the chart but do not tell anyone","Assess client, notify provider, follow policy and complete incident report","Hide the evidence","Wait to see if symptoms occur"],
+   answer:[1],
+   rationale:"Client safety first: assess, notify, treat, report per policy."},
+  {id:73, domain:"meds", type:"mcq", difficulty:2,
+   stem:"Which injection site is appropriate for an IM injection in an adult?",
+   options:["Ventrogluteal","Abdomen","Inner forearm","Dorsal hand"],
+   answer:[0],
+   rationale:"Ventrogluteal is a recommended IM site in adults; abdomen is for SQ (e.g., insulin)." },
+  {id:74, domain:"meds", type:"mcq", difficulty:2,
+   stem:"After administering an opioid, the nurse should reassess:",
+   options:["Only at end of shift","Pain and respiratory status within an appropriate time frame based on route","Only if patient complains","Blood glucose"],
+   answer:[1],
+   rationale:"Opioids can depress respirations; reassess pain + RR/sedation per route/timing."},
+  {id:75, domain:"meds", type:"fill", difficulty:2,
+   stem:"Fill in the blank: The minimum number of patient identifiers recommended before med admin is ________.",
+   answerText:"two",
+   rationale:"Use two identifiers (e.g., name + DOB) per safety standards."},
+  {id:76, domain:"meds", type:"mcq", difficulty:2,
+   stem:"Which is an example of a 'right' of medication administration?",
+   options:["Right friend","Right reason","Right outfit","Right music"],
+   answer:[1],
+   rationale:"Medication rights include right patient, drug, dose, route, time, documentation, reason, response, and education (varies by program)."},
+
+  // ---------- PAIN / HEAT / COLD (8) ----------
+  {id:77, domain:"pain", type:"mcq", difficulty:2,
+   stem:"Which statement about pain is correct?",
+   options:["Pain is always visible","Pain is whatever the experiencing person says it is","Only nurses can rate pain","Pain must match vital signs"],
+   answer:[1],
+   rationale:"Pain is subjective; accept the client’s report."},
+  {id:78, domain:"pain", type:"mcq", difficulty:2,
+   stem:"A client has an ankle sprain within the last hour. Best therapy?",
+   options:["Heat to increase blood flow","Cold to reduce swelling and pain","Alternating heat/cold immediately","Massage firmly"],
+   answer:[1],
+   rationale:"Acute injury: cold reduces swelling and pain."},
+  {id:79, domain:"pain", type:"mcq", difficulty:2,
+   stem:"Before applying cold therapy, the nurse should assess:",
+   options:["Skin integrity and circulation","Client’s appetite","Bowel pattern","Hearing acuity"],
+   answer:[0],
+   rationale:"Assess skin/circulation/sensation to prevent injury from cold exposure."},
+  {id:80, domain:"pain", type:"mcq", difficulty:2,
+   stem:"Most appropriate nonpharmacologic intervention for acute post-op pain (in addition to meds)?",
+   options:["Guided imagery/relaxation and repositioning","Withhold analgesics","Increase room temperature significantly","Encourage vigorous exercise"],
+   answer:[0],
+   rationale:"Relaxation and repositioning can complement analgesia and reduce pain perception."},
+  {id:81, domain:"pain", type:"mcq", difficulty:2,
+   stem:"The nurse gives analgesic at 1400. When should the nurse reassess pain for IV medication (typical)?",
+   options:["Within 5–15 minutes","Within 1–2 hours","End of shift","Next day"],
+   answer:[0],
+   rationale:"IV onset is rapid; reassess within minutes. (Follow facility policy/med specifics.)"},
+  {id:82, domain:"pain", type:"mcq", difficulty:2,
+   stem:"Heat therapy is contraindicated in:",
+   options:["Chronic muscle stiffness","Active bleeding or immediately after injury","Muscle spasm after 48 hours","Joint stiffness"],
+   answer:[1],
+   rationale:"Heat increases circulation and can worsen bleeding/swelling in acute injury."},
+  {id:83, domain:"pain", type:"mcq", difficulty:2,
+   stem:"A client on heat therapy reports burning under the pad. First action?",
+   options:["Continue 10 more minutes","Remove heat source and assess skin","Turn up heat to distract","Document and leave"],
+   answer:[1],
+   rationale:"Stop therapy and assess immediately—possible burn."},
+  {id:84, domain:"pain", type:"fill", difficulty:2,
+   stem:"Fill in the blank: A numeric pain rating scale from 0–10 is an example of a ________ measure (subjective/objective).",
+   answerText:"subjective",
+   rationale:"Pain rating comes from the patient’s report, so it is subjective."},
+
+  // ---------- ETHICS / LEGAL (8) ----------
+  {id:85, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"A competent adult client refuses a blood transfusion. The nurse should:",
+   options:["Administer anyway because it is life-saving","Respect refusal, ensure informed decision-making, notify provider","Call family to override","Document and ignore"],
+   answer:[1],
+   rationale:"Autonomy: competent clients may refuse treatment. Ensure they understand and notify provider."},
+  {id:86, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"Informed consent is the responsibility of the:",
+   options:["Nurse","Provider performing the procedure","Unit secretary","Pharmacist"],
+   answer:[1],
+   rationale:"Provider obtains informed consent; nurse may witness signature and verify understanding."},
+  {id:87, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"Which is a HIPAA violation?",
+   options:["Discussing a case in a private conference room with the care team","Posting a de-identified patient story on social media","Accessing record of only assigned patient","Using initials on internal worksheet per policy"],
+   answer:[1],
+   rationale:"Even de-identified stories can be risky; social media posts violate privacy/professional boundaries."},
+  {id:88, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"A nurse accidentally charts a medication as given when it was not administered. Best action?",
+   options:["Ignore it","Correct the record per policy and notify appropriate parties","Delete the charting entirely","Ask another nurse to sign off"],
+   answer:[1],
+   rationale:"Maintain accurate legal record; follow amendment policy and notify as required."},
+  {id:89, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"Which is an example of beneficence?",
+   options:["Honoring refusal of treatment","Providing interventions to benefit the client","Keeping promises","Distributing resources fairly"],
+   answer:[1],
+   rationale:"Beneficence = doing good/acting in the patient’s best interest."},
+  {id:90, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"Which situation requires incident reporting?",
+   options:["Client falls with no injury","Client compliments staff","Late meal tray","Visitor parking issue"],
+   answer:[0],
+   rationale:"Falls and safety events require incident report per policy."},
+  {id:91, domain:"ethics", type:"fill", difficulty:2,
+   stem:"Fill in the blank: The ethical principle of 'do no harm' is ________.",
+   answerText:"nonmaleficence",
+   rationale:"Nonmaleficence = avoid causing harm."},
+  {id:92, domain:"ethics", type:"mcq", difficulty:2,
+   stem:"A client asks about a diagnosis that is not yet disclosed by the provider. Best response?",
+   options:["Tell them everything you suspect","Explain you will contact the provider to discuss results with them","Ignore the question","Ask family to explain"],
+   answer:[1],
+   rationale:"Do not disclose diagnoses beyond scope; facilitate provider discussion and support client questions."},
+
+  // ---------- DELEGATION / SCOPE (8) ----------
+  {id:93, domain:"delegation", type:"mcq", difficulty:2,
+   stem:"Which task should NOT be delegated to UAP?",
+   options:["Ambulate a stable client","Obtain routine vital signs","Teach insulin injection technique","Assist with toileting"],
+   answer:[2],
+   rationale:"Teaching and assessment require RN judgment."},
+  {id:94, domain:"delegation", type:"mcq", difficulty:2,
+   stem:"Which task is appropriate to delegate to LPN/LVN (varies by state; choose best general answer)?",
+   options:["Initial assessment of unstable client","Reinforce teaching after RN instruction","Develop nursing care plan for unstable client","Triage in ED independently"],
+   answer:[1],
+   rationale:"Often LPN can reinforce teaching and provide focused care under RN; initial assessment/care planning/triage are RN responsibilities."},
+  {id:95, domain:"delegation", type:"mcq", difficulty:2,
+   stem:"When delegating, the nurse must:",
+   options:["Assume delegate will handle follow-up","Provide clear directions and verify completion/outcomes","Delegate assessment tasks to save time","Avoid supervising to build autonomy"],
+   answer:[1],
+   rationale:"RN retains accountability: clear instructions, supervision, evaluation."},
+  {id:96, domain:"delegation", type:"mcq", difficulty:2,
+   stem:"A UAP reports a client’s BP is 88/50. Best RN action?",
+   options:["Document and continue tasks","Recheck BP and assess client immediately","Tell UAP to recheck later","Ask UAP to notify provider"],
+   answer:[1],
+   rationale:"RN must assess abnormal findings; verify and intervene."},
+  {id:97, domain:"delegation", type:"sata", difficulty:3,
+   stem:"Select all tasks appropriate to delegate to UAP for a stable post-op client.",
+   options:["Measure and record urine output","Assess surgical incision for infection","Assist with incentive spirometer teaching","Help client ambulate with gait belt per policy","Obtain temperature"],
+   answer:[0,3,4],
+   rationale:"UAP: I&O, ambulation assistance (if stable and trained), routine VS. RN assesses incision and teaches."},
+  {id:98, domain:"delegation", type:"fill", difficulty:2,
+   stem:"Fill in the blank: The nurse retains ________ for the outcome of delegated tasks.",
+   answerText:"accountability",
+   rationale:"Delegation does not remove RN accountability for patient outcomes."},
+  {id:99, domain:"delegation", type:"mcq", difficulty:2,
+   stem:"Which client is MOST appropriate to assign to a UAP for vital signs?",
+   options:["New admission with chest pain","Stable client awaiting discharge","Client receiving blood transfusion","Client with new onset confusion"],
+   answer:[1],
+   rationale:"Stable, predictable outcomes. New/unstable/high-risk situations require RN assessment."},
+  {id:100, domain:"delegation", type:"mcq", difficulty:2,
+   stem:"A UAP asks why they can’t assess lung sounds. Best response?",
+   options:["Because it’s too hard","Because assessment requires nursing judgment and is outside UAP scope","Because you don’t trust them","Because providers do assessment"],
+   answer:[1],
+   rationale:"Assessment requires licensed nursing judgment and is outside UAP scope."},
+];
+
+// ---------- Utility / State ----------
+const LS_KEY = "nur131_mastery_v1";
+
+const state = {
+  mode: "study",
+  focus: "all",
+  order: [],
+  idx: 0,
+  retryQueue: [],
+  seen: new Set(),
+  correct: 0,
+  wrong: 0,
+  streak: 0,
+  perDomain: {}, // {domain:{seen,correct,wrong}}
+  perQ: {}, // {id:{attempts,correctOnce,wrongCount,lastWrongAt}}
+  examAnswers: {}, // for exam mode review
+  startedAt: null
+};
+
+const DOMAIN_LABEL = {
+  priority:"Priority / First Action",
+  teach:"Teaching / Discharge",
+  sata:"SATA Discipline",
+  safety:"Safety / Infection Control",
+  resp:"Respiratory / Oxygenation",
+  fluids:"Fluids / Electrolytes",
+  meds:"Medication Admin",
+  pain:"Pain / Heat / Cold",
+  ethics:"Ethics / Legal",
+  delegation:"Delegation / Scope"
+};
+
+function deepCopy(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+function save() {
+  const payload = {
+    ...state,
+    seen: Array.from(state.seen),
+  };
+  localStorage.setItem(LS_KEY, JSON.stringify(payload));
+}
+
+function load() {
+  const raw = localStorage.getItem(LS_KEY);
+  if (!raw) return false;
+  try {
+    const payload = JSON.parse(raw);
+    Object.assign(state, payload);
+    state.seen = new Set(payload.seen || []);
+    return true;
+  } catch { return false; }
+}
+
+function resetAll() {
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function filterByFocus(qs, focus) {
+  if (focus === "all") return qs;
+  return qs.filter(q => q.domain === focus);
+}
+
+function buildOrder() {
+  const base = filterByFocus(QUESTIONS, state.focus);
+  // keep fixed 100 for "all"; for focused practice, still use all but weighted to focus
+  let selected = [];
+  if (state.focus === "all") {
+    selected = base.map(q=>q.id);
+  } else {
+    // if focusing, we pull all of that domain first, then fill with rest to 100 (or full set if fewer)
+    const focusIds = base.map(q=>q.id);
+    const rest = QUESTIONS.filter(q=>q.domain !== state.focus).map(q=>q.id);
+    selected = focusIds.concat(shuffle(rest)).slice(0, Math.min(100, focusIds.length + rest.length));
+  }
+  // Weighted reshuffle for "mixed": interleave priority/sata/safety more early
+  if (state.mode === "mixed") {
+    const high = selected.filter(id => ["priority","sata","safety","teach"].includes(getQ(id).domain));
+    const low  = selected.filter(id => !["priority","sata","safety","teach"].includes(getQ(id).domain));
+    selected = shuffle(high).concat(shuffle(low));
+  } else {
+    selected = shuffle(selected);
+  }
+  state.order = selected;
+  state.idx = 0;
+  state.retryQueue = [];
+  state.correct = 0;
+  state.wrong = 0;
+  state.streak = 0;
+  state.perDomain = {};
+  state.perQ = {};
+  state.examAnswers = {};
+  state.startedAt = Date.now();
+  state.seen = new Set();
+}
+
+function getQ(id){ return QUESTIONS.find(q=>q.id===id); }
+
+function initDomain(domain){
+  if (!state.perDomain[domain]) state.perDomain[domain] = {seen:0, correct:0, wrong:0};
+}
+
+function initPerQ(id){
+  if (!state.perQ[id]) state.perQ[id] = {attempts:0, correctOnce:false, wrongCount:0, lastWrongAt:null};
+}
+
+// ---------- Rendering ----------
+const el = (id)=>document.getElementById(id);
+
+function renderDashboard() {
+  const parts = [];
+  const domains = Object.keys(DOMAIN_LABEL);
+  for (const d of domains) {
+    const st = state.perDomain[d] || {seen:0, correct:0, wrong:0};
+    const pct = st.seen ? Math.round((st.correct/st.seen)*100) : 0;
+    const bar = `<div class="pill" style="width:100%; justify-content:space-between;">
+      <span>${DOMAIN_LABEL[d]}</span>
+      <span class="${pct>=80?'good':pct>=70?'warn':'bad'}">${st.correct}/${st.seen} (${pct}%)</span>
+    </div>`;
+    parts.push(bar);
+  }
+
+  // Identify top weak questions (most wrong)
+  const qStats = Object.entries(state.perQ).map(([id, s])=>({id:+id, ...s}))
+    .filter(x=>x.attempts>0)
+    .sort((a,b)=> (b.wrongCount - a.wrongCount) || (b.attempts - a.attempts))
+    .slice(0,6);
+
+  const weakList = qStats.map(x=>{
+    const q = getQ(x.id);
+    return `<li><span class="tag">${DOMAIN_LABEL[q.domain]}</span> Q${q.id}: ${escapeHtml(q.stem).slice(0,80)}… <span class="bad">wrong ${x.wrongCount}</span></li>`;
+  }).join("");
+
+  el("dash").innerHTML = `
+    <div class="grid">
+      ${parts.join("")}
+      <div class="hr"></div>
+      <div>
+        <div class="muted small"><b>Top weak items (auto-retried in Study mode):</b></div>
+        <ul class="list">${weakList || `<li class="muted small">No misses yet.</li>`}</ul>
+      </div>
+      <div class="hr"></div>
+      <div class="muted small">
+        <b>Remediation rules:</b>
+        <ul class="list">
+          <li>Study mode: wrong answers go to a retry queue until correct.</li>
+          <li>Exam mode: you see rationales at the end.</li>
+          <li>Mixed mode: priority/safety/SATA appear earlier and repeat more often.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[s]));
+}
+
+function renderProgress() {
+  const total = state.order.length || 100;
+  const done = Math.min(state.seen.size, total);
+  el("progText").textContent = `${done} / ${total}`;
+  const attempted = state.correct + state.wrong;
+  const pct = attempted ? Math.round((state.correct/attempted)*100) : 0;
+  el("scoreText").textContent = attempted ? `${state.correct}/${attempted} (${pct}%)` : "—";
+  el("streakText").textContent = String(state.streak);
+  el("retryText").textContent = String(state.retryQueue.length);
+  el("progBar").max = total;
+  el("progBar").value = done;
+}
+
+function currentQ() {
+  // In study mode, if retryQueue has items, surface them periodically.
+  if (state.mode === "study" || state.mode === "mixed") {
+    // Every 3rd question after you have misses, inject retry
+    const inject = (state.seen.size > 0 && state.seen.size % 3 === 0 && state.retryQueue.length > 0);
+    if (inject) {
+      const id = state.retryQueue.shift();
+      state.retryQueue.push(id); // rotate
+      return getQ(id);
+    }
+  }
+  const id = state.order[state.idx];
+  return getQ(id);
+}
+
+function advanceIndex() {
+  state.idx = Math.min(state.idx + 1, state.order.length - 1);
+}
+
+function buildMeta(q) {
+  const diff = ["Easy","Moderate","Hard"][Math.max(0, Math.min(2, q.difficulty-1))] || "Moderate";
+  const typeLabel = q.type === "mcq" ? "MCQ"
+    : q.type === "sata" ? "SATA"
+    : q.type === "order" ? "ORDER"
+    : "FILL";
+  const meta = [
+    `<span class="tag">${DOMAIN_LABEL[q.domain]}</span>`,
+    `<span class="tag">${typeLabel}</span>`,
+    `<span class="tag">${diff}</span>`,
+  ];
+  el("qMeta").innerHTML = meta.join(" ");
+}
+
+function renderQuestion() {
+  const q = currentQ();
+  if (!q) return;
+
+  buildMeta(q);
+  el("qStem").innerHTML = `<b>Q${q.id}.</b> ${escapeHtml(q.stem)}`;
+  el("feedback").innerHTML = "";
+  el("btnNext").disabled = true;
+
+  el("btnReveal").style.display = (state.mode === "study" || state.mode === "mixed") ? "inline-block" : "none";
+
+  el("qOptions").innerHTML = "";
+  el("freeResp").style.display = "none";
+  el("freeText").value = "";
+
+  if (q.type === "fill") {
+    el("freeResp").style.display = "block";
+    el("freeText").focus();
+    return;
+  }
+
+  if (q.type === "order") {
+    // Render as dropdowns for positions
+    const opts = q.options.map((o, i)=>({label:o, idx:i}));
+    const makeSelect = (pos) => {
+      const items = opts.map(o=>`<option value="${o.idx}">${escapeHtml(o.label)}</option>`).join("");
+      return `<div class="opt"><div style="min-width:90px;"><b>Step ${pos+1}</b></div>
+        <select data-orderpos="${pos}"><option value="">Select…</option>${items}</select></div>`;
+    };
+    el("qOptions").innerHTML = q.answerOrder.map((_,pos)=>makeSelect(pos)).join("");
+    return;
+  }
+
+  // MCQ / SATA
+  const isSata = q.type === "sata";
+  const inputType = isSata ? "checkbox" : "radio";
+  const name = "qsel";
+
+  const optionsHtml = q.options.map((opt, i)=>`
+    <label class="opt">
+      <input type="${inputType}" name="${name}" value="${i}" />
+      <div>${escapeHtml(opt)}</div>
+    </label>
+  `).join("");
+  el("qOptions").innerHTML = optionsHtml;
+}
+
+function getUserAnswer(q) {
+  if (q.type === "fill") {
+    const val = el("freeText").value.trim().toLowerCase();
+    return val ? [val] : [];
+  }
+  if (q.type === "order") {
+    const sels = Array.from(el("qOptions").querySelectorAll("select[data-orderpos]"));
+    const picked = sels.map(s=> s.value === "" ? null : parseInt(s.value,10));
+    return picked;
+  }
+  const inputs = Array.from(document.querySelectorAll('input[name="qsel"]:checked'));
+  const picks = inputs.map(i=>parseInt(i.value,10));
+  return picks;
+}
+
+function isCorrect(q, userAns) {
+  if (q.type === "fill") {
+    if (!userAns.length) return false;
+    // allow minor variants
+    const expected = q.answerText.trim().toLowerCase();
+    const got = userAns[0];
+    return got === expected || got.replace(/\s+/g,"-") === expected || got.replace(/\s+/g," ") === expected;
+  }
+  if (q.type === "order") {
+    if (userAns.some(v=>v===null)) return false;
+    return userAns.join(",") === q.answerOrder.join(",");
+  }
+  const expected = q.answer.slice().sort((a,b)=>a-b).join(",");
+  const got = userAns.slice().sort((a,b)=>a-b).join(",");
+  return expected === got;
+}
+
+function recordAttempt(q, correct) {
+  initDomain(q.domain);
+  initPerQ(q.id);
+
+  state.perDomain[q.domain].seen += 1;
+  state.perQ[q.id].attempts += 1;
+
+  if (!state.seen.has(q.id)) state.seen.add(q.id);
+
+  if (correct) {
+    state.perDomain[q.domain].correct += 1;
+    if (!state.perQ[q.id].correctOnce) {
+      state.correct += 1; // count mastery once
+      state.perQ[q.id].correctOnce = true;
+    }
+    state.streak += 1;
+  } else {
+    state.perDomain[q.domain].wrong += 1;
+    state.wrong += 1;
+    state.streak = 0;
+    state.perQ[q.id].wrongCount += 1;
+    state.perQ[q.id].lastWrongAt = Date.now();
+  }
+}
+
+function addToRetry(q) {
+  if (!state.retryQueue.includes(q.id)) state.retryQueue.push(q.id);
+}
+
+function feedbackBox(ok, q, userAns) {
+  const title = ok ? `<div class="good"><b>Correct.</b></div>` : `<div class="bad"><b>Not quite.</b></div>`;
+  const why = `<div class="rationale"><b>Rationale:</b>\n${escapeHtml(q.rationale)}</div>`;
+
+  let detail = "";
+  if (!ok) {
+    if (q.type === "mcq") {
+      detail = `<div class="muted small">Tip: In “FIRST/priority” questions, default to <b>ABCs</b> + <b>assessment before intervention</b>, unless oxygen/safety is urgent.</div>`;
+    } else if (q.type === "sata") {
+      detail = `<div class="muted small">SATA rule: select only what you can defend with a clear rationale. If it’s “sometimes true,” it’s usually a trap.</div>`;
+    } else if (q.type === "order") {
+      detail = `<div class="muted small">Order questions are usually <b>assessment → safety → action → evaluation</b>.</div>`;
+    } else if (q.type === "fill") {
+      detail = `<div class="muted small">Type the key term exactly (hyphens/spaces accepted in some cases).</div>`;
+    }
+  }
+
+  return `${title}${detail}<div class="hr"></div>${why}`;
+}
+
+function finishIfDone() {
+  // done when all in order have been seen at least once and (study/mixed) retry queue is empty
+  const total = state.order.length || 100;
+  const baseDone = state.seen.size >= total;
+  const masteryDone = (state.mode === "study" || state.mode === "mixed") ? (baseDone && state.retryQueue.length === 0) : baseDone;
+
+  if (!masteryDone) return;
+
+  // Show results
+  const attempted = state.correct + state.wrong;
+  const pct = attempted ? Math.round((state.correct/attempted)*100) : 0;
+  const byDomain = Object.keys(DOMAIN_LABEL).map(d=>{
+    const st = state.perDomain[d] || {seen:0,correct:0,wrong:0};
+    const p = st.seen ? Math.round((st.correct/st.seen)*100) : 0;
+    return `<div class="pill" style="width:100%; justify-content:space-between;">
+      <span>${DOMAIN_LABEL[d]}</span>
+      <span class="${p>=80?'good':p>=70?'warn':'bad'}">${st.correct}/${st.seen} (${p}%)</span>
+    </div>`;
+  }).join("");
+
+  // Weak list (top 12)
+  const qStats = Object.entries(state.perQ).map(([id, s])=>({id:+id, ...s}))
+    .filter(x=>x.attempts>0)
+    .sort((a,b)=> (b.wrongCount - a.wrongCount) || (b.attempts - a.attempts))
+    .slice(0,12);
+
+  const weak = qStats.map(x=>{
+    const q = getQ(x.id);
+    return `<li><b>Q${q.id}</b> <span class="tag">${DOMAIN_LABEL[q.domain]}</span> — wrong ${x.wrongCount} / attempts ${x.attempts}<br>
+      <span class="muted small">${escapeHtml(q.stem)}</span></li>`;
+  }).join("");
+
+  el("resultsCard").style.display = "block";
+  el("results").innerHTML = `
+    <div class="row">
+      <span class="pill">Mastery Score: <span class="${pct>=80?'good':pct>=75?'warn':'bad'}"><b>${pct}%</b></span></span>
+      <span class="pill">Correct mastered: <b>${state.correct}</b></span>
+      <span class="pill">Wrong attempts: <b>${state.wrong}</b></span>
+    </div>
+    <div class="hr"></div>
+    <h2>Domain Breakdown</h2>
+    <div class="grid">${byDomain}</div>
+    <div class="hr"></div>
+    <h2>Top Weak Points (Study These Tonight)</h2>
+    <ol class="list">${weak || `<li class="muted small">No weak items found.</li>`}</ol>
+    <div class="hr"></div>
+    <div class="muted small">
+      If your goal is <b>≥75</b>, bring any domain below <b>70%</b> up first: Priority → Safety/Infection → SATA → Teaching/Discharge.
+    </div>
+  `;
+}
+
+function submit() {
+  const q = currentQ();
+  if (!q) return;
+
+  const ans = getUserAnswer(q);
+  if ((q.type === "fill" && ans.length === 0) || (q.type !== "fill" && ans.length === 0) || (q.type==="order" && ans.some(v=>v===null))) {
+    el("feedback").innerHTML = `<div class="warn"><b>Select/enter an answer first.</b></div>`;
+    return;
+  }
+
+  const ok = isCorrect(q, ans);
+
+  // exam mode stores answers for later review
+  if (state.mode === "exam") state.examAnswers[q.id] = deepCopy(ans);
+
+  recordAttempt(q, ok);
+
+  // remediation logic
+  if (!ok) {
+    if (state.mode === "study") addToRetry(q);
+    if (state.mode === "mixed") {
+      // in mixed, always retry priority/safety/sata/teach
+      if (["priority","safety","sata","teach"].includes(q.domain)) addToRetry(q);
+    }
+  } else {
+    // if correct, remove from retry if present
+    state.retryQueue = state.retryQueue.filter(id => id !== q.id);
+  }
+
+  el("feedback").innerHTML = feedbackBox(ok, q, ans);
+
+  if (state.mode === "study" || state.mode === "mixed") {
+    // must be correct to move on
+    el("btnNext").disabled = !ok;
+  } else {
+    el("btnNext").disabled = false;
+  }
+
+  renderDashboard();
+  renderProgress();
+  save();
+  finishIfDone();
+}
+
+function next() {
+  // In study/mixed: only move if enabled
+  if (el("btnNext").disabled) return;
+
+  // advance normal order index when question is from main stream
+  const q = currentQ();
+  const currentMainId = state.order[state.idx];
+  if (q && q.id === currentMainId) {
+    // move forward
+    if (state.idx < state.order.length - 1) state.idx += 1;
+  } else {
+    // retry injected: do not advance idx
+  }
+
+  el("btnNext").disabled = true;
+  renderQuestion();
+  renderProgress();
+  save();
+}
+
+function reveal() {
+  // Study only: show rationale and answer without counting as correct; push to retry.
+  const q = currentQ();
+  if (!q) return;
+
+  initDomain(q.domain);
+  initPerQ(q.id);
+
+  // count as seen attempt (as wrong)
+  recordAttempt(q, false);
+  addToRetry(q);
+
+  // show correct answer in a safe way
+  let ansText = "";
+  if (q.type === "fill") ansText = q.answerText;
+  else if (q.type === "order") ansText = q.answerOrder.map(i=>q.options[i]).join(" → ");
+  else ansText = q.answer.map(i=>q.options[i]).join(q.type==="sata" ? " | " : "");
+
+  el("feedback").innerHTML = `
+    <div class="warn"><b>Reveal (Study):</b> Use this only if you're stuck. This counts as a miss and will reappear.</div>
+    <div class="rationale"><b>Correct answer:</b> ${escapeHtml(ansText)}</div>
+    <div class="hr"></div>
+    <div class="rationale"><b>Rationale:</b>\n${escapeHtml(q.rationale)}</div>
+  `;
+  el("btnNext").disabled = true;
+
+  renderDashboard();
+  renderProgress();
+  save();
+}
+
+function startOrResume() {
+  state.mode = el("modeSel").value;
+  state.focus = el("focusSel").value;
+
+  const had = load();
+  // If saved state exists but user changed mode/focus, rebuild order to match new plan.
+  if (!had || state.mode !== el("modeSel").value || state.focus !== el("focusSel").value) {
+    // ensure state.mode/focus align
+    state.mode = el("modeSel").value;
+    state.focus = el("focusSel").value;
+    buildOrder();
+  }
+
+  el("modeSel").value = state.mode;
+  el("focusSel").value = state.focus;
+
+  renderDashboard();
+  renderProgress();
+  renderQuestion();
+  save();
+}
+
+document.addEventListener("keydown", (e)=>{
+  if (e.key.toLowerCase() === "s") submit();
+  if (e.key.toLowerCase() === "n") next();
+  if (e.key.toLowerCase() === "r" && (state.mode==="study" || state.mode==="mixed")) reveal();
+});
+
+// Wire buttons
+el("btnStart").addEventListener("click", startOrResume);
+el("btnReset").addEventListener("click", resetAll);
+el("btnSubmit").addEventListener("click", submit);
+el("btnNext").addEventListener("click", next);
+el("btnReveal").addEventListener("click", reveal);
+
+// On load: try to load and render quickly
+(function boot(){
+  const had = load();
+  if (had) {
+    el("modeSel").value = state.mode || "study";
+    el("focusSel").value = state.focus || "all";
+    renderDashboard();
+    renderProgress();
+    renderQuestion();
+  } else {
+    // prefill defaults
+    el("modeSel").value = "study";
+    el("focusSel").value = "all";
+  }
+})();
+</script>
+</body>
+</html>
